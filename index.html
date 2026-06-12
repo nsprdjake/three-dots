@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Three Dots ⋯</title>
+<meta name="description" content="They're typing. Don't blow it. Pick the right words before the three dots disappear.">
+<meta property="og:title" content="Three Dots ⋯">
+<meta property="og:description" content="They're typing. Don't blow it. Pick the right words before the three dots disappear.">
+<meta property="og:image" content="https://three-dots.nsprd.com/og.png">
+<meta property="og:url" content="https://three-dots.nsprd.com">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Three Dots ⋯">
+<meta name="twitter:description" content="They're typing. Don't blow it.">
+<meta name="twitter:image" content="https://three-dots.nsprd.com/og.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #141420;
+    --bubble-them: #1e1e2e;
+    --bubble-me: #5b2d8e;
+    --bubble-me-light: #7c3aed;
+    --text: #f0f0f0;
+    --text-dim: #888;
+    --text-muted: #555;
+    --accent: #a855f7;
+    --accent-glow: #7c3aed44;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --timer-bar: #a855f7;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Ambient glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, #7c3aed18 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ===== START SCREEN ===== */
+  #start-screen {
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 0;
+    text-align: center;
+  }
+
+  .app-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  .hero-dots {
+    font-size: 64px;
+    letter-spacing: 8px;
+    margin-bottom: 20px;
+    animation: dotPulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.95); }
+  }
+
+  .start-title {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .start-subtitle {
+    font-size: 17px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-bottom: 48px;
+    max-width: 280px;
+  }
+
+  /* Preview chat bubble */
+  .preview-chat {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 20px 16px;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 40px;
+    border: 1px solid #ffffff08;
+  }
+
+  .preview-contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ffffff0a;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .contact-info {
+    flex: 1;
+    text-align: left;
+  }
+
+  .contact-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .contact-status {
+    font-size: 11px;
+    color: var(--correct);
+  }
+
+  .preview-bubble {
+    background: var(--bubble-them);
+    border-radius: 18px 18px 18px 4px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--text-dim);
+    text-align: left;
+    display: inline-block;
+  }
+
+  .typing-indicator {
+    display: inline-flex;
+    gap: 4px;
+    padding: 10px 14px;
+    background: var(--bubble-them);
+    border-radius: 18px 18px 18px 4px;
+    margin-top: 8px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    animation: typingDot 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingDot {
+    0%, 100% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-3px); }
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 48px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px #7c3aed44;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .start-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 16px;
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen {
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 10px;
+    flex-shrink: 0;
+  }
+
+  .round-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-glow);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .score-display {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .score-display span {
+    color: var(--accent);
+  }
+
+  .lives-display {
+    display: flex;
+    gap: 4px;
+  }
+
+  .heart {
+    font-size: 16px;
+    transition: transform 0.2s;
+  }
+  .heart.lost {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+
+  /* Timer bar */
+  .timer-container {
+    padding: 0 20px 8px;
+    flex-shrink: 0;
+  }
+
+  .timer-track {
+    height: 3px;
+    background: #ffffff12;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #ec4899);
+    border-radius: 2px;
+    width: 100%;
+    transition: width linear;
+    transform-origin: left;
+  }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .chat-area::-webkit-scrollbar { display: none; }
+
+  /* Contact header in chat */
+  .chat-contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0 4px;
+    flex-shrink: 0;
+  }
+
+  .chat-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .chat-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .chat-status {
+    font-size: 12px;
+    color: var(--correct);
+  }
+
+  .divider-time {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 4px 0;
+  }
+
+  /* Message bubbles */
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .msg-row.me {
+    flex-direction: row-reverse;
+  }
+
+  .msg-avatar-small {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
+
+  .msg-avatar-small.me {
+    background: linear-gradient(135deg, #7c3aed, #5b2d8e);
+  }
+
+  .bubble {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.4;
+    word-break: break-word;
+    animation: bubbleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: scale(0.8) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .bubble.them {
+    background: var(--bubble-them);
+    border-radius: 18px 18px 18px 4px;
+    color: var(--text);
+  }
+
+  .bubble.me {
+    background: var(--bubble-me);
+    border-radius: 18px 18px 4px 18px;
+    color: #fff;
+  }
+
+  .bubble.me.correct {
+    background: linear-gradient(135deg, #166534, #15803d);
+    box-shadow: 0 0 20px #22c55e33;
+  }
+
+  .bubble.me.wrong {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    box-shadow: 0 0 20px #ef444433;
+  }
+
+  .msg-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    padding: 0 4px;
+    text-align: right;
+  }
+  .msg-row.me .msg-meta {
+    text-align: left;
+  }
+
+  /* Typing indicator bubble */
+  .bubble.typing {
+    background: var(--bubble-them);
+    border-radius: 18px 18px 18px 4px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  /* The question bubble — partial message */
+  .bubble.question {
+    background: var(--bubble-them);
+    border-radius: 18px 18px 18px 4px;
+  }
+
+  .partial-text {
+    color: var(--text);
+  }
+
+  .blank-indicator {
+    display: inline-block;
+    background: #ffffff22;
+    border: 1.5px dashed #a855f733;
+    border-radius: 6px;
+    padding: 1px 12px;
+    margin: 0 2px;
+    min-width: 60px;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  /* Choices area */
+  .choices-area {
+    padding: 12px 16px 20px;
+    flex-shrink: 0;
+  }
+
+  .choices-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    background: var(--surface);
+    border: 1.5px solid #ffffff10;
+    border-radius: 14px;
+    padding: 14px 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.3;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choice-btn:not(:disabled):hover {
+    border-color: #a855f755;
+    background: #a855f712;
+  }
+
+  .choice-btn:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .choice-btn.correct {
+    background: #15803d22;
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .choice-btn.wrong {
+    background: #991b1b22;
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .choice-btn.reveal {
+    background: #15803d22;
+    border-color: var(--correct);
+    color: var(--correct);
+    opacity: 0.7;
+  }
+
+  .choice-btn:disabled {
+    cursor: default;
+  }
+
+  /* Streak indicator */
+  .streak-banner {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    height: 20px;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Feedback flash */
+  .feedback-flash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 52px;
+    z-index: 100;
+    pointer-events: none;
+    transition: none;
+  }
+  .feedback-flash.show {
+    animation: flashPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes flashPop {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    40% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  }
+
+  /* Screen shake */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  /* ===== END SCREEN ===== */
+  #end-screen {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .end-chat-mockup {
+    width: 100%;
+    flex: 1;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .end-header {
+    padding: 20px 20px 12px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #ffffff08;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .end-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .end-contact-info h3 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .end-contact-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .end-chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+  }
+  .end-chat-body::-webkit-scrollbar { display: none; }
+
+  .end-verdict-bubble {
+    background: var(--bubble-them);
+    border-radius: 18px 18px 18px 4px;
+    padding: 14px 16px;
+    max-width: 85%;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+    animation: bubbleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .end-verdict-bubble:nth-child(2) { animation-delay: 0.3s; }
+  .end-verdict-bubble:nth-child(3) { animation-delay: 0.6s; }
+
+  .verdict-score {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .verdict-label {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .verdict-detail {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    display: block;
+  }
+
+  .end-actions {
+    padding: 16px 20px 28px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-share {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: transform 0.1s, opacity 0.2s;
+    box-shadow: 0 4px 20px #7c3aed44;
+  }
+  .btn-share:active { transform: scale(0.97); }
+  .btn-share.copied {
+    background: linear-gradient(135deg, #166534, #15803d);
+  }
+
+  .btn-replay {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1.5px solid #ffffff15;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .btn-replay:hover { border-color: #ffffff30; color: var(--text); }
+
+  /* Score ring */
+  .score-ring-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
+  /* Best score */
+  .personal-best {
+    text-align: center;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    padding: 4px 0;
+  }
+
+  /* Responsive */
+  @media (max-height: 700px) {
+    .start-title { font-size: 30px; }
+    .hero-dots { font-size: 48px; margin-bottom: 12px; }
+    .preview-chat { padding: 14px 12px; margin-bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="screen active">
+    <div class="app-name">nsprd games</div>
+    <div class="hero-dots">⋯</div>
+    <h1 class="start-title">Three Dots</h1>
+    <p class="start-subtitle">They're typing. Don't blow it. Pick the right words before the dots disappear.</p>
+
+    <div class="preview-chat">
+      <div class="preview-contact">
+        <div class="avatar">💜</div>
+        <div class="contact-info">
+          <div class="contact-name">Alex</div>
+          <div class="contact-status">● online</div>
+        </div>
+      </div>
+      <div class="preview-bubble">so last night was actually really...</div>
+      <div class="typing-indicator">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">play ⋯</button>
+    <p class="start-note">5 rounds · 3 lives · no pressure 🙃</p>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div class="status-bar">
+      <div class="round-badge" id="round-badge">Round 1/5</div>
+      <div class="score-display">Score: <span id="score-display">0</span></div>
+      <div class="lives-display" id="lives-display">
+        <span class="heart">💜</span>
+        <span class="heart">💜</span>
+        <span class="heart">💜</span>
+      </div>
+    </div>
+
+    <div class="timer-container">
+      <div class="timer-track">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chat-area">
+      <!-- Chat messages injected here -->
+    </div>
+
+    <div class="streak-banner" id="streak-banner"></div>
+
+    <div class="choices-area">
+      <div class="choices-label">finish their message ↑</div>
+      <div class="choices-grid" id="choices-grid">
+        <!-- Choice buttons injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="screen">
+    <div class="end-chat-mockup">
+      <div class="end-header">
+        <div class="end-avatar" id="end-avatar">💜</div>
+        <div class="end-contact-info">
+          <h3 id="end-contact-name">Alex</h3>
+          <p>iMessage</p>
+        </div>
+      </div>
+      <div class="end-chat-body" id="end-chat-body">
+        <!-- Result bubbles injected here -->
+      </div>
+      <div class="end-actions">
+        <div class="personal-best" id="personal-best"></div>
+        <button class="btn-share" id="share-btn" onclick="shareResult()">copy & share 💜</button>
+        <button class="btn-replay" onclick="startGame()">play again</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="feedback-flash" id="feedback-flash"></div>
+
+<script>
+// ===== GAME DATA =====
+const CONTACTS = [
+  { name: "Alex", emoji: "💜" },
+  { name: "Jordan", emoji: "💙" },
+  { name: "Riley", emoji: "🩷" },
+  { name: "Cam", emoji: "💚" },
+  { name: "Morgan", emoji: "🧡" },
+];
+
+// Rounds: each has a partial message and 4 choices (index 0 = correct)
+// Escalating difficulty: earlier rounds are obvious, later rounds are spicy/ambiguous
+const ALL_ROUNDS = [
+  // Round 1 — easy, warm
+  {
+    setup: ["hey!! how was your day?", "mine was honestly chaotic lol"],
+    partial: "anyway i can't stop thinking about",
+    choices: ["you tbh 😅", "this one show", "my lunch tbh", "that weird dream"],
+    correct: 0,
+    tone: "🥺",
+  },
+  {
+    setup: ["ok so real talk"],
+    partial: "i really like hanging out with you,",
+    choices: ["like a lot actually", "it's whatever i guess", "my cat agrees", "when can you leave"],
+    correct: 0,
+    tone: "😌",
+  },
+  {
+    setup: ["sorry for the late reply omg"],
+    partial: "i was thinking about what you said and",
+    choices: ["you were right 💀", "idk lol", "moving countries", "deleting this app"],
+    correct: 0,
+    tone: "😬",
+  },
+  // Round 2 — medium
+  {
+    setup: ["okk so hypothetically"],
+    partial: "if you wanted to hang out this weekend",
+    choices: ["i'd cancel everything", "that's a lot", "i might be busy", "ask my therapist"],
+    correct: 0,
+    tone: "🤭",
+  },
+  {
+    setup: ["this is embarrassing but"],
+    partial: "you literally came up in my group chat and",
+    choices: ["everyone ships us 😭", "someone said hi", "the wifi cut out", "it was by mistake"],
+    correct: 0,
+    tone: "😳",
+  },
+  {
+    setup: ["okay i'm just gonna say it"],
+    partial: "that thing you did earlier was",
+    choices: ["actually really cute", "kind of normal?", "confusing honestly", "illegal maybe"],
+    correct: 0,
+    tone: "🫣",
+  },
+  // Round 3 — harder, spicier
+  {
+    setup: ["no but seriously though"],
+    partial: "i keep rereading our messages and",
+    choices: ["i can't even 😭", "it's research", "i fell asleep", "typos everywhere"],
+    correct: 0,
+    tone: "💀",
+  },
+  {
+    setup: ["don't read too much into this but"],
+    partial: "you're kind of exactly my",
+    choices: ["type ngl 🫠", "nemesis", "landlord's type", "horoscope's fault"],
+    correct: 0,
+    tone: "🫠",
+  },
+  {
+    setup: ["okay okay okay", "i need to tell you something"],
+    partial: "my friend asked if we were dating and i",
+    choices: ["didn't say no 🫣", "changed the subject", "blocked their number", "sent a pie chart"],
+    correct: 0,
+    tone: "🫣",
+  },
+  // Round 4 — spicy
+  {
+    setup: ["okay look i've been thinking"],
+    partial: "what if we just stopped pretending we're",
+    choices: ["only friends 🥴", "coworkers here", "regular people", "normal at all"],
+    correct: 0,
+    tone: "🥴",
+  },
+  {
+    setup: ["random but"],
+    partial: "i told my mom about you and she wants to",
+    choices: ["meet you lol 😭", "file a complaint", "rebrand herself", "redesign the house"],
+    correct: 0,
+    tone: "😭",
+  },
+  {
+    setup: ["okay final answer"],
+    partial: "you are genuinely the most",
+    choices: ["annoying person i like", "stable thing in my life", "chaotic good person i know", "confusing text thread i have"],
+    correct: 0,
+    tone: "💜",
+  },
+  // Round 5 — deep cuts
+  {
+    setup: ["so i've been trying to figure out", "how to say this without being weird but"],
+    partial: "i think i might actually be",
+    choices: ["falling for you 😭", "lactose intolerant", "your neighbor's fan", "in a simulation"],
+    correct: 0,
+    tone: "😭",
+  },
+  {
+    setup: ["this is a formal notification that"],
+    partial: "i have a crush on you and my coping mechanism is",
+    choices: ["texting you about it", "hiking i think", "soup mainly", "avoiding sunlight"],
+    correct: 0,
+    tone: "🫀",
+  },
+  {
+    setup: ["idk how else to say this so"],
+    partial: "whenever you text me i",
+    choices: ["drop everything instantly", "finish my sentence first", "update my will", "check the weather"],
+    correct: 0,
+    tone: "💘",
+  },
+];
+
+// Verdicts based on score
+const VERDICTS = [
+  { min: 0, max: 1, label: "ghost mode 👻", text: "babe. they were RIGHT THERE. we might need to workshop your rizz a little 💀", extra: "next time: pick the chaotic option" },
+  { min: 2, max: 2, label: "situationship survivor 🫠", text: "you felt the vibes but kept dodging. classic main character behavior honestly", extra: "we respect the restraint. barely." },
+  { min: 3, max: 3, label: "main character energy 🎬", text: "okay you got some of it. enough to keep things interesting. you're not NOT that girl/guy/person", extra: "3/5 is a vibe. a confused one, but a vibe." },
+  { min: 4, max: 4, label: "certified romantic 💌", text: "you consistently chose chaos love. four out of five?? your situationship era was research", extra: "almost perfect. almost." },
+  { min: 5, max: 5, label: "certified down bad 💘", text: "you picked right every single time. you've either been in this exact situation or you WROTE this script", extra: "unhinged. perfect. don't change." },
+];
+
+// ===== GAME STATE =====
+let state = {
+  round: 0,
+  score: 0,
+  lives: 3,
+  streak: 0,
+  maxStreak: 0,
+  answers: [],
+  contact: null,
+  rounds: [],
+  timerInterval: null,
+  timerTimeout: null,
+  timeLeft: 0,
+  maxTime: 0,
+  answered: false,
+  bestScore: parseInt(localStorage.getItem('threedots_best') || '0'),
+};
+
+// Timer durations per round (ms) — gets faster
+const TIMERS = [8000, 7000, 6000, 5500, 5000];
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function selectRounds() {
+  // Pick 5 rounds, one from each difficulty tier
+  const tiers = [
+    ALL_ROUNDS.slice(0, 3),   // easy
+    ALL_ROUNDS.slice(3, 6),   // medium-easy
+    ALL_ROUNDS.slice(6, 9),   // medium
+    ALL_ROUNDS.slice(9, 12),  // hard
+    ALL_ROUNDS.slice(12, 15), // spicy
+  ];
+  return tiers.map(tier => tier[Math.floor(Math.random() * tier.length)]);
+}
+
+function startGame() {
+  state = {
+    round: 0,
+    score: 0,
+    lives: 3,
+    streak: 0,
+    maxStreak: 0,
+    answers: [],
+    contact: CONTACTS[Math.floor(Math.random() * CONTACTS.length)],
+    rounds: selectRounds(),
+    timerInterval: null,
+    timerTimeout: null,
+    timeLeft: 0,
+    maxTime: 0,
+    answered: false,
+    bestScore: parseInt(localStorage.getItem('threedots_best') || '0'),
+  };
+
+  showScreen('game-screen');
+  loadRound();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadRound() {
+  if (state.round >= 5 || state.lives <= 0) {
+    endGame();
+    return;
+  }
+
+  const r = state.rounds[state.round];
+  state.answered = false;
+
+  // Update status bar
+  document.getElementById('round-badge').textContent = `Round ${state.round + 1}/5`;
+  document.getElementById('score-display').textContent = state.score;
+  updateLivesDisplay();
+  document.getElementById('streak-banner').textContent = '';
+
+  // Build chat
+  const chatArea = document.getElementById('chat-area');
+  chatArea.innerHTML = '';
+
+  // Contact header
+  const contactHeader = document.createElement('div');
+  contactHeader.className = 'chat-contact';
+  contactHeader.innerHTML = `
+    <div class="chat-avatar">${state.contact.emoji}</div>
+    <div>
+      <div class="chat-name">${state.contact.name}</div>
+      <div class="chat-status">● online now</div>
+    </div>
+  `;
+  chatArea.appendChild(contactHeader);
+
+  // Time divider
+  const timeDivider = document.createElement('div');
+  timeDivider.className = 'divider-time';
+  const times = ['2:34 PM', '7:12 PM', '11:45 PM', '1:18 AM', '3:02 AM'];
+  timeDivider.textContent = times[state.round];
+  chatArea.appendChild(timeDivider);
+
+  // Setup messages
+  if (r.setup) {
+    r.setup.forEach((msg, i) => {
+      setTimeout(() => {
+        addBubble(chatArea, msg, 'them', false);
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }, i * 300);
+    });
+  }
+
+  // After setup, show typing then partial
+  const setupDelay = (r.setup ? r.setup.length * 300 : 0) + 400;
+
+  setTimeout(() => {
+    const typingRow = document.createElement('div');
+    typingRow.className = 'msg-row';
+    typingRow.id = 'typing-row';
+    typingRow.innerHTML = `
+      <div class="msg-avatar-small">${state.contact.emoji}</div>
+      <div class="bubble typing">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    `;
+    chatArea.appendChild(typingRow);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    setTimeout(() => {
+      const typingEl = document.getElementById('typing-row');
+      if (typingEl) typingEl.remove();
+
+      // Add partial message
+      const partialRow = document.createElement('div');
+      partialRow.className = 'msg-row';
+      partialRow.id = 'partial-row';
+      partialRow.innerHTML = `
+        <div class="msg-avatar-small">${state.contact.emoji}</div>
+        <div class="bubble question">
+          <span class="partial-text">${r.partial} </span><span class="blank-indicator">⋯ fill this</span>
+        </div>
+      `;
+      chatArea.appendChild(partialRow);
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      // Show choices
+      buildChoices(r);
+
+      // Start timer
+      startTimer(state.round);
+
+    }, 900);
+  }, setupDelay);
+}
+
+function addBubble(container, text, type, isMe) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${isMe ? 'me' : ''}`;
+  if (type === 'them') {
+    row.innerHTML = `
+      <div class="msg-avatar-small">${state.contact.emoji}</div>
+      <div class="bubble them">${text}</div>
+    `;
+  } else {
+    row.innerHTML = `
+      <div class="bubble me ${type}">${text}</div>
+      <div class="msg-avatar-small me">👤</div>
+    `;
+  }
+  container.appendChild(row);
+}
+
+function buildChoices(round) {
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = '';
+
+  // Shuffle choices but track correct index
+  const indexed = round.choices.map((c, i) => ({ text: c, isCorrect: i === round.correct }));
+  const shuffled = shuffleArray([...indexed]);
+
+  shuffled.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.text;
+    btn.onclick = () => handleChoice(btn, choice.isCorrect, round);
+    grid.appendChild(btn);
+  });
+}
+
+function handleChoice(btn, isCorrect, round) {
+  if (state.answered) return;
+  state.answered = true;
+
+  clearTimer();
+
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const chatArea = document.getElementById('chat-area');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    state.score++;
+    state.streak++;
+    state.maxStreak = Math.max(state.maxStreak, state.streak);
+
+    // Time bonus: extra point for fast answer
+    const timeBonus = state.timeLeft > state.maxTime * 0.6;
+
+    // Show correct message in chat
+    setTimeout(() => {
+      addBubble(chatArea, round.choices[round.correct], 'correct', true);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }, 150);
+
+    // Flash feedback
+    flashEmoji('✅');
+
+    // Streak text
+    if (state.streak >= 2) {
+      document.getElementById('streak-banner').textContent =
+        state.streak === 2 ? '🔥 2 in a row!' :
+        state.streak === 3 ? '🔥🔥 on fire!' :
+        state.streak >= 4 ? '🔥🔥🔥 UNHINGED' : '';
+    }
+
+    // Reaction bubble from them
+    const reactions = ['😭', 'ok i'm not ok', 'excuse me??', '👀', 'you really said that', '…okay then'];
+    const reaction = reactions[Math.floor(Math.random() * reactions.length)];
+    setTimeout(() => {
+      addBubble(chatArea, reaction, 'them', false);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }, 600);
+
+  } else {
+    btn.classList.add('wrong');
+    // Reveal correct
+    allBtns.forEach(b => {
+      if (b.textContent === round.choices[round.correct]) b.classList.add('reveal');
+    });
+
+    state.streak = 0;
+    state.lives--;
+    updateLivesDisplay();
+
+    // Show wrong message in chat
+    setTimeout(() => {
+      addBubble(chatArea, btn.textContent, 'wrong', true);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }, 150);
+
+    // Flash feedback
+    flashEmoji('💀');
+
+    // Shake
+    document.getElementById('app').classList.add('shake');
+    setTimeout(() => document.getElementById('app').classList.remove('shake'), 400);
+
+    // Reaction from them
+    const reactions = ['oh.', '…', 'lol okay', 'interesting choice', 'sure jan'];
+    const reaction = reactions[Math.floor(Math.random() * reactions.length)];
+    setTimeout(() => {
+      addBubble(chatArea, reaction, 'them', false);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }, 600);
+
+    if (state.lives <= 0) {
+      setTimeout(() => endGame(), 1200);
+      return;
+    }
+  }
+
+  state.round++;
+  document.getElementById('score-display').textContent = state.score;
+
+  setTimeout(() => {
+    if (state.round >= 5 || state.lives <= 0) {
+      endGame();
+    } else {
+      loadRound();
+    }
+  }, 1500);
+}
+
+function startTimer(roundIndex) {
+  const duration = TIMERS[roundIndex] || 5000;
+  state.maxTime = duration;
+  state.timeLeft = duration;
+
+  const fill = document.getElementById('timer-fill');
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  fill.style.background = 'linear-gradient(90deg, #a855f7, #ec4899)';
+
+  // Force reflow
+  fill.offsetHeight;
+
+  fill.style.transition = `width ${duration}ms linear`;
+  fill.style.width = '0%';
+
+  // Color shift as timer runs low
+  const warnTime = duration * 0.3;
+  state.timerTimeout = setTimeout(() => {
+    if (!state.answered) {
+      fill.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+    }
+  }, duration - warnTime);
+
+  // Tick to track remaining
+  const startTime = Date.now();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft = duration - (Date.now() - startTime);
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      if (!state.answered) {
+        handleTimeout();
+      }
+    }
+  }, 100);
+}
+
+function clearTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  if (state.timerTimeout) clearTimeout(state.timerTimeout);
+  const fill = document.getElementById('timer-fill');
+  fill.style.transition = 'none';
+}
+
+function handleTimeout() {
+  if (state.answered) return;
+  state.answered = true;
+
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const round = state.rounds[state.round];
+  allBtns.forEach(b => {
+    if (b.textContent === round.choices[round.correct]) b.classList.add('reveal');
+  });
+
+  state.lives--;
+  state.streak = 0;
+  updateLivesDisplay();
+
+  const chatArea = document.getElementById('chat-area');
+  flashEmoji('⏰');
+
+  addBubble(chatArea, '…you left me on read??', 'them', false);
+  chatArea.scrollTop = chatArea.scrollHeight;
+
+  document.getElementById('app').classList.add('shake');
+  setTimeout(() => document.getElementById('app').classList.remove('shake'), 400);
+
+  state.round++;
+
+  if (state.lives <= 0) {
+    setTimeout(() => endGame(), 1200);
+  } else {
+    setTimeout(() => {
+      if (state.round >= 5) {
+        endGame();
+      } else {
+        loadRound();
+      }
+    }, 1500);
+  }
+}
+
+function updateLivesDisplay() {
+  const display = document.getElementById('lives-display');
+  display.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const heart = document.createElement('span');
+    heart.className = `heart${i >= state.lives ? ' lost' : ''}`;
+    heart.textContent = '💜';
+    display.appendChild(heart);
+  }
+}
+
+function flashEmoji(emoji) {
+  const el = document.getElementById('feedback-flash');
+  el.textContent = emoji;
+  el.classList.remove('show');
+  el.offsetHeight;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 700);
+}
+
+function getVerdict(score) {
+  return VERDICTS.find(v => score >= v.min && score <= v.max) || VERDICTS[0];
+}
+
+function endGame() {
+  clearTimer();
+
+  const verdict = getVerdict(state.score);
+
+  // Save best
+  if (state.score > state.bestScore) {
+    localStorage.setItem('threedots_best', state.score);
+    state.bestScore = state.score;
+  }
+
+  // Build end screen
+  document.getElementById('end-avatar').textContent = state.contact.emoji;
+  document.getElementById('end-contact-name').textContent = state.contact.name;
+
+  const body = document.getElementById('end-chat-body');
+  body.innerHTML = '';
+
+  // Score bubble
+  const scoreBubble = document.createElement('div');
+  scoreBubble.className = 'end-verdict-bubble';
+  scoreBubble.innerHTML = `
+    <span class="verdict-label">${verdict.label}</span>
+    <span class="verdict-score">${state.score}/5</span>
+    <span class="verdict-detail">streak: ${state.maxStreak} · lives left: ${state.lives}</span>
+  `;
+  body.appendChild(scoreBubble);
+
+  // Message bubble
+  const msgBubble = document.createElement('div');
+  msgBubble.className = 'end-verdict-bubble';
+  msgBubble.textContent = verdict.text;
+  body.appendChild(msgBubble);
+
+  // Extra tip bubble
+  const tipBubble = document.createElement('div');
+  tipBubble.className = 'end-verdict-bubble';
+  tipBubble.textContent = verdict.extra;
+  body.appendChild(tipBubble);
+
+  // Best score
+  const bestEl = document.getElementById('personal-best');
+  if (state.score >= state.bestScore && state.score > 0) {
+    bestEl.textContent = state.score === 5 ? '🏆 new best! undefeated era' : `✨ best: ${state.bestScore}/5`;
+  } else {
+    bestEl.textContent = `best: ${state.bestScore}/5`;
+  }
+
+  showScreen('end-screen');
+}
+
+function shareResult() {
+  const verdict = getVerdict(state.score);
+  const text = `${verdict.label} — i got ${state.score}/5 on Three Dots 💬\n\nstreak: ${state.maxStreak} · no cheating\n\ngames.nsprd.com/three-dots`;
+
+  const btn = document.getElementById('share-btn');
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied! go brag 💜';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'copy & share 💜';
+        btn.classList.remove('copied');
+      }, 2500);
+    }).catch(() => fallbackShare(text));
+  } else {
+    fallbackShare(text);
+  }
+}
+
+function fallbackShare(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  const btn = document.getElementById('share-btn');
+  btn.textContent = 'copied! go brag 💜';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = 'copy & share 💜';
+    btn.classList.remove('copied');
+  }, 2500);
+}
+</script>
+</body>
+</html>
